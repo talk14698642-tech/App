@@ -1,0 +1,6 @@
+{
+  "name": "ProStudio AI Photo Editor",
+  "description": "Professional-grade photo and image editor with AI-powered enhancements, advanced filters, crop/transform tools, and stunning artistic effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
