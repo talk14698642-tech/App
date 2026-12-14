@@ -40,6 +40,7 @@ fun TextToSpeechScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     var engine by remember { mutableStateOf<TextToSpeech?>(null) }
     var ready by remember { mutableStateOf(false) }
+    var setupAccepted by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
     var voices by remember { mutableStateOf<List<Voice>>(emptyList()) }
     var selectedVoice by remember { mutableStateOf<Voice?>(null) }
@@ -48,11 +49,12 @@ fun TextToSpeechScreen(onBack: () -> Unit) {
     var languageExpanded by remember { mutableStateOf(false) }
     var voiceExpanded by remember { mutableStateOf(false) }
     var selectedLanguage by remember { mutableStateOf("English") }
-    var status by remember { mutableStateOf("Initializing voice engine…") }
+    var status by remember { mutableStateOf("Review the Android requirements to continue.") }
     var outputFile by remember { mutableStateOf<File?>(null) }
     var busy by remember { mutableStateOf(false) }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(setupAccepted) {
+        if (!setupAccepted) return@DisposableEffect onDispose {}
         val tts = TextToSpeech(context) { result ->
             ready = result == TextToSpeech.SUCCESS
             if (ready) {
@@ -94,7 +96,7 @@ fun TextToSpeechScreen(onBack: () -> Unit) {
                 ?: throw IllegalStateException("Could not create download")
             resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
                 ?: throw IllegalStateException("Could not write audio")
-            if (Build.VERSION.SDK_INT >= Q) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val done = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
                 resolver.update(uri, done, null, null)
             }
@@ -122,6 +124,30 @@ fun TextToSpeechScreen(onBack: () -> Unit) {
             Icon(Icons.Default.GraphicEq, contentDescription = null, tint = accent, modifier = Modifier.size(32.dp))
         }
 
+        if (!setupAccepted) {
+            Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Icon(Icons.Default.RecordVoiceOver, contentDescription = null, tint = accent, modifier = Modifier.size(42.dp))
+                    Text("Android setup & permissions", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("This feature uses the speech engine already installed on your Android phone.", color = Color(0xFFB8C9E8))
+                    Text("Android permissions required: NONE", color = Color(0xFF8FB5FF), fontWeight = FontWeight.Bold)
+                    Text("Microphone: not needed (the app does not record you).\nStorage / photos / media: not needed (audio is saved through Android Downloads).\nNotifications, contacts and location: not needed.", color = Color.White)
+                    Text("Tap Continue to initialize Android Text to Speech. If a voice or language is missing, install it from your phone's Text-to-speech settings.", color = Color.LightGray, fontSize = 12.sp)
+                    Button(onClick = { setupAccepted = true; status = "Initializing Android speech engine…" }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(containerColor = accent)) {
+                        Text("Continue & Initialize Voice")
+                    }
+                }
+            }
+        } else {
+        if (!ready) {
+            Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CircularProgressIndicator(color = accent)
+                    Text("Preparing voice engine…", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(status, color = Color.LightGray)
+                }
+            }
+        } else {
         Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(22.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Your script", color = Color.White, fontWeight = FontWeight.SemiBold)
@@ -242,5 +268,7 @@ fun TextToSpeechScreen(onBack: () -> Unit) {
         Text(status, color = Color(0xFFB8C9E8), fontSize = 13.sp)
         Text("Audio is generated using the speech voices installed on your Android device. More languages and voice styles depend on your TTS engine.", color = Color.Gray, fontSize = 11.sp)
         Spacer(Modifier.height(20.dp))
+        }
+        }
     }
 }
