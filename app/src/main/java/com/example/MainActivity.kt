@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import com.example.ui.screens.EditorScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.VideoEditorScreen
+import com.example.ui.screens.TextToSpeechScreen
 import com.example.ui.theme.ProStudioTheme
 import com.example.viewmodel.PhotoEditorViewModel
 
@@ -44,7 +45,8 @@ class MainActivity : ComponentActivity() {
                                 onVideoSelected = { uri ->
                                     selectedVideoUri = uri
                                     currentScreen = "video_editor"
-                                }
+                                },
+                                onTextToSpeech = { currentScreen = "tts" }
                             )
                         }
                         "editor" -> {
@@ -53,6 +55,7 @@ class MainActivity : ComponentActivity() {
                                 onBack = { currentScreen = "home" }
                             )
                         }
+                        "tts" -> TextToSpeechScreen(onBack = { currentScreen = "home" })
                         "video_editor" -> {
                             if (selectedVideoUri != null) {
                                 VideoEditorScreen(
