@@ -87,7 +87,7 @@ fun TextToSpeechScreen(onBack: () -> Unit) {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, "TTS_Audio_${System.currentTimeMillis()}.wav")
                 put(MediaStore.Downloads.MIME_TYPE, "audio/wav")
-                if (Build.VERSION.SDK_INT >=  Q) put(MediaStore.Downloads.IS_PENDING, 1)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val resolver = context.contentResolver
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
