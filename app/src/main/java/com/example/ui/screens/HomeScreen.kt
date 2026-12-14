@@ -37,7 +37,8 @@ import com.example.ui.theme.*
 @Composable
 fun HomeScreen(
     onImageSelected: (Uri) -> Unit,
-    onVideoSelected: (Uri) -> Unit
+    onVideoSelected: (Uri) -> Unit,
+    onTextToSpeech: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -182,6 +183,34 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(text = "Edit Video", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, color = StudioOnBackground))
                     }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            Card(
+                onClick = onTextToSpeech,
+                modifier = Modifier.fillMaxWidth().height(88.dp).testTag("text_to_speech_button"),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = StudioSurfaceVariant)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
+                            .background(Brush.linearGradient(listOf(StudioPrimary, StudioSecondary))),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.RecordVoiceOver, contentDescription = null, tint = Color.White)
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Text to Speech Studio", color = StudioOnBackground, fontWeight = FontWeight.Bold)
+                        Text("Convert scripts into downloadable voice audio", color = StudioOnSurface.copy(alpha = 0.7f), fontSize = 12.sp)
+                    }
+                    Icon(Icons.Default.ArrowForward, contentDescription = "Open", tint = StudioPrimary)
                 }
             }
 
